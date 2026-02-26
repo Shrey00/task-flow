@@ -13,6 +13,12 @@ from typing import Optional, List
 import sqlite3, json, datetime, os
 
 DB_PATH = "taskflow.db"
+WORK_AREA_MAP = {
+    "Dev":"Development","Design":"Design","Marketing":"Marketing/Content",
+    "Leadership":"Leadership","Ops":"Operations","Strategy":"Strategy","Other":"Other"
+}
+def norm_area(v): return WORK_AREA_MAP.get(v,v) if v else v
+
 app = FastAPI(title="TaskFlow API")
 
 app.add_middleware(
@@ -215,7 +221,7 @@ def create_task(task: TaskIn):
                 planned_start,planned_end,actual_start,actual_end,time_block_success,
                 effort,notes,tags,parent_id,recurring,recurring_days)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-        """, (task.title, task.project, task.module, task.task_type, task.work_area,
+        """, (task.title, task.project, task.module, task.task_type, norm_area(task.work_area),
               task.priority, task.status, task.date, task.planned_start, task.planned_end,
               task.actual_start, task.actual_end,
               None if task.time_block_success is None else int(task.time_block_success),
@@ -234,6 +240,7 @@ def update_task(task_id: int, patch: TaskPatch):
         updates = {k: v for k, v in patch.dict().items() if v is not None}
         if "time_block_success" in patch.dict() and patch.time_block_success is not None:
             updates["time_block_success"] = int(patch.time_block_success)
+        if "work_area" in updates: updates["work_area"] = norm_area(updates["work_area"])
         updates["updated_at"] = datetime.datetime.now().isoformat()
         if not updates:
             return row_to_dict(existing)
@@ -365,3 +372,4 @@ if __name__ == "__main__":
     print("\n  TaskFlow API running → http://localhost:8000")
     print("  Docs → http://localhost:8000/docs\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)
+# Monkey-patch: normalize work_area on create/update (already handled in frontend but double-safe)
