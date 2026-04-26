@@ -44,7 +44,7 @@ async function apiFetch(path, opts={}, skipAuth=false) {
     const token = getToken();
     if(token) headers["Authorization"] = `Bearer ${token}`;
   }
-  const res = await fetch(API+path, {headers, ...opts});
+  const res = await fetch(API+'/api' +path, {headers, ...opts});
   if(res.status===401||res.status===403) {
     const data = await res.json().catch(()=>({}));
     throw {status:res.status, message:data.detail||"Unauthorized"};
