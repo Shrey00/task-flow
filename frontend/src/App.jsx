@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const API = "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = "tf_token";
 const USER_KEY  = "tf_user";
 
